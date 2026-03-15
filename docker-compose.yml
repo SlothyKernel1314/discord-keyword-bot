@@ -1,0 +1,18 @@
+services:
+  discord-keyword-bot:
+    build: .
+    container_name: discord-keyword-bot
+    restart: unless-stopped
+    environment:
+      # Recommandé : passer le token via variable d'environnement
+      # plutôt que dans config.json (plus sécurisé)
+      - DISCORD_TOKEN=${DISCORD_TOKEN}
+      # Fuseau horaire pour les timestamps des logs
+      - TZ=Europe/Paris
+    volumes:
+      # Le dossier config est monté en volume :
+      # → éditer triggers.json directement sur le VPS
+      # → le hot-reload prend en compte les changements sans restart
+      - ./config:/app/config:ro
+    # Pas de ports exposés : le bot ne fait que des connexions sortantes
+    # Pas besoin de réseau Traefik : pas de HTTP entrant

@@ -1,0 +1,28 @@
+{
+  "name": "discord-keyword-bot",
+  "version": "1.0.1",
+  "description": "Lightweight self-hosted Discord bot that detects keywords and replies with random messages. Supports regex, multi-reply triggers, channel filtering, and hot-reload.",
+  "main": "bot.js",
+  "scripts": {
+    "start": "node bot.js"
+  },
+  "keywords": [
+    "discord",
+    "bot",
+    "keyword",
+    "autoresponder",
+    "trigger",
+    "regex",
+    "docker",
+    "self-hosted"
+  ],
+  "author": "SlothyKernel1314",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SlothyKernel1314/discord-keyword-bot.git"
+  },
+  "dependencies": {
+    "discord.js": "^14.16.0"
+  }
+}

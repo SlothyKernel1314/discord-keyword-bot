@@ -1,0 +1,17 @@
+{
+  "_comment_token": "Le token peut aussi être passé via la variable d'env DISCORD_TOKEN (recommandé). Si DISCORD_TOKEN est défini, il prend la priorité sur ce champ.",
+  "token": "",
+
+  "_comment_channels": "Liste des IDs de channels à surveiller. Si vide [], le bot écoute TOUS les channels (déconseillé).",
+  "allowedChannels": [
+    "1212728523916189716",
+    "1127979208904282142",
+    "1451276777266872451"
+  ],
+
+  "_comment_single": "Si true, un seul trigger par message (le premier qui matche). Si false, tous les triggers qui matchent déclenchent une réponse.",
+  "singleTriggerPerMessage": true,
+
+  "_comment_hotreload": "Si true, le fichier triggers.json est surveillé et rechargé automatiquement quand il est modifié (pas besoin de restart).",
+  "hotReload": true
+}

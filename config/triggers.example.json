@@ -1,0 +1,54 @@
+[
+  {
+    "_comment": "Simple word trigger — matches 'hello' as an exact word (case-insensitive)",
+    "name": "hello",
+    "pattern": "hello",
+    "regex": false,
+    "replies": [
+      "Hello there! 👋",
+      "Hey! How's it going?",
+      "Hi! Nice to see you!"
+    ]
+  },
+  {
+    "_comment": "Regex trigger — matches 'cat' and 'cats' (singular + plural)",
+    "name": "cat/cats",
+    "pattern": "\\bcats?\\b",
+    "regex": true,
+    "replies": [
+      "Meow! Did someone say cat? 🐱",
+      "Cats will rule the world. It's a fact.",
+      "A cat? Where?! 👀"
+    ]
+  },
+  {
+    "_comment": "Regex trigger — matches multiple word variants",
+    "name": "coffee and variants",
+    "pattern": "\\b(?:coffee|café|espresso)s?\\b",
+    "regex": true,
+    "replies": [
+      "Coffee break! ☕",
+      "Did someone say coffee? I'm in!"
+    ]
+  },
+  {
+    "_comment": "Multi-word trigger — matches the exact phrase 'good morning'",
+    "name": "good morning",
+    "pattern": "good morning",
+    "regex": false,
+    "replies": [
+      "Good morning! ☀️",
+      "Rise and shine!",
+      "Morning! Hope you slept well!"
+    ]
+  },
+  {
+    "_comment": "Simple trigger with a single reply",
+    "name": "monday",
+    "pattern": "monday",
+    "regex": false,
+    "replies": [
+      "Ah, Monday... hang in there! 💪"
+    ]
+  }
+]
