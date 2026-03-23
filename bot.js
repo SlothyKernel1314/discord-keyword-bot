@@ -1,21 +1,21 @@
 // =============================================================
 // Discord Keyword Responder Bot
-// Version: 1.0.0
+// Version: 1.1.0
 //
 // Micro-bot qui surveille des channels Discord et répond
 // automatiquement quand un mot-clé (ou une regex) est détecté.
 //
 // Configuration : voir triggers.json
 // =============================================================
-
+ 
 const { Client, GatewayIntentBits } = require('discord.js');
 const fs = require('fs');
 const path = require('path');
-
+ 
 // --- Chemins de configuration ---
 const CONFIG_PATH = path.join(__dirname, 'config', 'config.json');
 const TRIGGERS_PATH = path.join(__dirname, 'config', 'triggers.json');
-
+ 
 // --- Chargement de la configuration ---
 function loadJSON(filePath) {
   try {
@@ -26,10 +26,10 @@ function loadJSON(filePath) {
     process.exit(1);
   }
 }
-
+ 
 let config = loadJSON(CONFIG_PATH);
 let triggers = loadJSON(TRIGGERS_PATH);
-
+ 
 // --- Compilation des regex ---
 // Chaque trigger peut avoir :
 //   - "regex": true   → le champ "pattern" est une regex brute
@@ -51,13 +51,14 @@ function compileTriggers(triggerList) {
       name: trigger.name || trigger.pattern,
       regex,
       replies: trigger.replies,
+      chance: trigger.chance !== undefined ? trigger.chance : 1,
     };
   });
 }
-
+ 
 let compiledTriggers = compileTriggers(triggers);
 console.log(`[INFO] ${compiledTriggers.length} trigger(s) chargé(s).`);
-
+ 
 // --- Hot-reload des triggers ---
 // Surveille le fichier triggers.json pour recharger automatiquement
 // sans redémarrer le container.
@@ -74,7 +75,7 @@ if (config.hotReload) {
     }
   });
 }
-
+ 
 // --- Création du client Discord ---
 const client = new Client({
   intents: [
@@ -83,37 +84,48 @@ const client = new Client({
     GatewayIntentBits.MessageContent,
   ],
 });
-
+ 
 // --- Event : Bot prêt ---
 client.once('ready', () => {
   console.log(`[INFO] Bot connecté en tant que ${client.user.tag}`);
   console.log(`[INFO] Channels surveillés : ${config.allowedChannels.join(', ')}`);
   console.log(`[INFO] Hot-reload : ${config.hotReload ? 'activé' : 'désactivé'}`);
 });
-
+ 
 // --- Event : Nouveau message ---
 client.on('messageCreate', (message) => {
   // Ignorer les bots (anti-boucle critique)
   if (message.author.bot) return;
-
+ 
   // Filtrer par channel
   if (config.allowedChannels.length > 0 && !config.allowedChannels.includes(message.channel.id)) {
     return;
   }
-
+ 
   const content = message.content;
   if (!content) return;
-
+ 
   // Tester chaque trigger
   for (const trigger of compiledTriggers) {
     if (trigger.regex.test(content)) {
+ 
+      // Vérifier la probabilité de déclenchement
+      // chance = 1 → toujours, chance = 0.2 → 1 fois sur 5, etc.
+      if (Math.random() > trigger.chance) {
+        // Le mot a matché mais le tirage au sort dit non
+        if (config.singleTriggerPerMessage) {
+          break;
+        }
+        continue;
+      }
+ 
       // Choisir une réponse aléatoire
       const reply = trigger.replies[Math.floor(Math.random() * trigger.replies.length)];
-
+ 
       message.channel.send(reply).catch((err) => {
         console.error(`[ERREUR] Envoi échoué (channel ${message.channel.id}) :`, err.message);
       });
-
+ 
       // Un seul trigger par message (configurable)
       if (config.singleTriggerPerMessage) {
         break;
@@ -121,12 +133,12 @@ client.on('messageCreate', (message) => {
     }
   }
 });
-
+ 
 // --- Démarrage ---
 const token = process.env.DISCORD_TOKEN || config.token;
 if (!token) {
   console.error('[ERREUR] Aucun token Discord fourni. Définir DISCORD_TOKEN ou config.token.');
   process.exit(1);
 }
-
+ 
 client.login(token);
