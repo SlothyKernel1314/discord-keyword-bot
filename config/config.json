@@ -13,5 +13,9 @@
   "singleTriggerPerMessage": true,
 
   "_comment_hotreload": "Si true, le fichier triggers.json est surveillé et rechargé automatiquement quand il est modifié (pas besoin de restart).",
-  "hotReload": true
+  "hotReload": true,
+
+  "_comment_cooldown": "Durée en minutes pendant laquelle un trigger ne peut plus se déclencher après avoir été activé. 0 = pas de cooldown. Chaque trigger a son propre timer indépendant.",
+  "triggerCooldown": 5
 }
+

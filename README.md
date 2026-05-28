@@ -1,6 +1,6 @@
 # Discord Keyword Responder Bot
 
-A lightweight, self-hosted Discord bot that monitors specific channels and automatically replies when a keyword is detected. Supports regex patterns, multiple random replies per trigger, and hot-reload without restart.
+A lightweight, self-hosted Discord bot that monitors specific channels and automatically replies when a keyword is detected. Supports regex patterns, multiple random replies per trigger, per-trigger probability, cooldowns, and hot-reload without restart.
 
 Built with [discord.js](https://discord.js.org/) v14, deployed as a Docker container.
 
@@ -9,6 +9,8 @@ Built with [discord.js](https://discord.js.org/) v14, deployed as a Docker conta
 - **Simple word detection** — automatic word boundaries, case-insensitive
 - **Regex support** — handle plurals, conjugations, multi-word variants
 - **Random replies** — multiple possible responses per trigger, picked at random
+- **Trigger probability** — optional `chance` field to reduce trigger frequency (e.g., 1 in 5)
+- **Per-trigger cooldown** — once a trigger fires, it can't fire again for a configurable period
 - **Channel filtering** — only monitors the channels you choose
 - **Anti-loop** — ignores all bot messages (including its own)
 - **Hot-reload** — edit `triggers.json`, changes apply in seconds without restarting
@@ -25,7 +27,7 @@ Built with [discord.js](https://discord.js.org/) v14, deployed as a Docker conta
 ### 1. Clone the repo
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/discord-keyword-bot.git
+git clone https://github.com/SlothyKernel1314/discord-keyword-bot.git
 cd discord-keyword-bot
 ```
 
@@ -71,10 +73,11 @@ docker compose logs -f
 You should see:
 
 ```
-[INFO] 3 trigger(s) chargé(s).
+[INFO] 30 trigger(s) chargé(s).
 [INFO] Bot connecté en tant que YourBot#1234
 [INFO] Channels surveillés : 123456789, 987654321
 [INFO] Hot-reload : activé
+[INFO] Cooldown par trigger : 5 minute(s)
 ```
 
 ## Trigger Format
@@ -87,6 +90,7 @@ Triggers are defined in `config/triggers.json`. Each trigger has this structure:
   "name": "trigger name (shown in logs)",
   "pattern": "word or regex",
   "regex": false,
+  "chance": 1,
   "replies": [
     "Possible reply 1",
     "Possible reply 2"
@@ -122,6 +126,20 @@ With `"regex": true`, the pattern is used as a raw JavaScript regex. The `i` fla
 
 **Note:** In JSON, backslashes must be doubled (`\\b` to get `\b`).
 
+### Trigger probability
+
+```json
+{
+  "name": "pied/pieds",
+  "pattern": "\\bpieds?\\b",
+  "regex": true,
+  "chance": 0.2,
+  "replies": ["Not again!"]
+}
+```
+
+The `chance` field (0 to 1) controls trigger probability. `0.2` = 20% chance (1 in 5). If omitted, defaults to 1 (100%).
+
 ### Common regex patterns
 
 | Pattern | Matches |
@@ -130,16 +148,18 @@ With `"regex": true`, the pattern is used as a raw JavaScript regex. The `i` fla
 | `\\b(?:chat\|chaton\|matou)s?\\b` | chat, chats, chaton, chatons, matou, matous |
 | `\\btrous?\\s+noirs?\\b` | trou noir, trous noirs, trous noir |
 | `\\bcliqu(?:e\|ez)\\b` | clique, cliquez |
+| `\\blave[- ]vaisselles?\\b` | lave-vaisselle, lave vaisselle, lave-vaisselles |
 
 ## Configuration
 
 ### config.json
 
-| Field | Description | Restart needed? |
-|---|---|---|
-| `allowedChannels` | Array of Discord channel IDs to monitor | Yes |
-| `singleTriggerPerMessage` | If `true`, only the first matching trigger fires per message | Yes |
-| `hotReload` | If `true`, watches `triggers.json` for changes every 5 seconds | Yes |
+| Field | Description | Default | Restart needed? |
+|---|---|---|---|
+| `allowedChannels` | Array of Discord channel IDs to monitor | `[]` | Yes |
+| `singleTriggerPerMessage` | If `true`, only the first matching trigger fires per message | `true` | Yes |
+| `hotReload` | If `true`, watches `triggers.json` for changes every 5 seconds | `true` | Yes |
+| `triggerCooldown` | Minutes before a trigger can fire again after being activated. Each trigger has its own independent timer. `0` = no cooldown | `0` | Yes |
 
 ### triggers.json
 
